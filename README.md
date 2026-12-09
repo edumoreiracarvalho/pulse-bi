@@ -302,5 +302,4 @@ inflar o histórico.
 
 Projeto desenvolvido para portfólio de análise de dados / BI, em colaboração com
 IA (Qoder) na implementação e com revisão e validação humana em todas as etapas.
-Sinta-se livre para usar como base de estudos. Texto pronto para publicação em
-[`docs/POST_LINKEDIN.md`](docs/POST_LINKEDIN.md).
+
