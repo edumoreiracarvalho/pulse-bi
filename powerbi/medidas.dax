@@ -1,0 +1,123 @@
+// =====================================================================
+//  Pulse BI - Medidas DAX
+//  Cole em: Power BI Desktop > Modelagem > Nova medida (uma por vez)
+//  Tabela sugerida para agrupar as medidas: "_Medidas"
+// =====================================================================
+
+// ---------------------------------------------------------------------
+//  Indicadores base
+// ---------------------------------------------------------------------
+
+Receita =
+CALCULATE (
+    SUM ( fato_vendas[receita_liquida] ),
+    fato_vendas[status] = "Concluido"
+)
+
+Lucro Bruto =
+CALCULATE (
+    SUM ( fato_vendas[lucro_bruto] ),
+    fato_vendas[status] = "Concluido"
+)
+
+Margem Bruta % =
+DIVIDE ( [Lucro Bruto], [Receita] )
+
+Pedidos =
+CALCULATE (
+    DISTINCTCOUNT ( fato_vendas[pedido_id] ),
+    fato_vendas[status] = "Concluido"
+)
+
+Itens Vendidos =
+CALCULATE (
+    SUM ( fato_vendas[quantidade] ),
+    fato_vendas[status] = "Concluido"
+)
+
+Ticket Medio =
+DIVIDE ( [Receita], [Pedidos] )
+
+Itens por Pedido =
+DIVIDE ( [Itens Vendidos], [Pedidos] )
+
+Clientes Ativos =
+CALCULATE (
+    DISTINCTCOUNT ( fato_vendas[cliente_key] ),
+    fato_vendas[status] = "Concluido"
+)
+
+// ---------------------------------------------------------------------
+//  Meta x realizado  (meta definida por mes/canal em dim_meta)
+// ---------------------------------------------------------------------
+
+Meta de Receita =
+SUM ( dim_meta[meta_receita] )
+
+% da Meta =
+DIVIDE ( [Receita], [Meta de Receita] )
+
+Gap para Meta =
+[Receita] - [Meta de Receita]
+
+Situacao da Meta =
+SWITCH (
+    TRUE (),
+    [Receita] >= [Meta de Receita], "Atingida",
+    [Receita] >= [Meta de Receita] * 0.95, "Atencao",
+    "Abaixo"
+)
+
+// ---------------------------------------------------------------------
+//  Comparativos temporais (requer dim_tempo marcada como tabela de data)
+// ---------------------------------------------------------------------
+
+Receita Ano Anterior =
+CALCULATE (
+    [Receita],
+    SAMEPERIODLASTYEAR ( dim_tempo[data] )
+)
+
+Crescimento YoY % =
+DIVIDE ( [Receita] - [Receita Ano Anterior], [Receita Ano Anterior] )
+
+Receita Mes Anterior =
+CALCULATE (
+    [Receita],
+    DATEADD ( dim_tempo[data], -1, MONTH )
+)
+
+Crescimento MoM % =
+DIVIDE ( [Receita] - [Receita Mes Anterior], [Receita Mes Anterior] )
+
+Receita Acumulada no Ano =
+TOTALYTD ( [Receita], dim_tempo[data] )
+
+Media Movel 3 Meses =
+AVERAGEX (
+    DATESINPERIOD ( dim_tempo[data], MAX ( dim_tempo[data] ), -3, MONTH ),
+    [Receita]
+)
+
+// ---------------------------------------------------------------------
+//  Rankings e participacao
+// ---------------------------------------------------------------------
+
+Participacao % =
+DIVIDE ( [Receita], CALCULATE ( [Receita], ALLSELECTED () ) )
+
+Ranking Produto =
+RANKX ( ALLSELECTED ( dim_produto[produto] ), [Receita] )
+
+Ranking Cliente =
+RANKX ( ALLSELECTED ( dim_cliente[cliente] ), [Receita] )
+
+Ticket Medio por Produto =
+DIVIDE ( [Receita], DISTINCTCOUNT ( fato_vendas[pedido_id] ) )
+
+// ---------------------------------------------------------------------
+//  Formatacao (aplicar no painel de propriedades de cada medida)
+//  Receita, Lucro, Ticket, Meta e Gap  -> Moeda: R$ #.000,00
+//  Margem, % da Meta, YoY, MoM, Part.  -> Porcentagem, 1 casa
+//  Pedidos, Itens, Clientes, Rankings  -> Numero inteiro
+// ---------------------------------------------------------------------

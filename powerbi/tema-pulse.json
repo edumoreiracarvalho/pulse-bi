@@ -1,0 +1,38 @@
+{
+  "name": "Pulse BI - Dark",
+  "dataColors": [
+    "#38BDF8",
+    "#818CF8",
+    "#2DD4BF",
+    "#F472B6",
+    "#FBBF24",
+    "#A3E635",
+    "#FB7185",
+    "#94A3B8"
+  ],
+  "foreground": "#E6EDF7",
+  "foregroundNeutralSecondary": "#8B9BB4",
+  "background": "#0D1526",
+  "backgroundLight": "#101A2E",
+  "backgroundNeutral": "#0D1526",
+  "tableAccent": "#38BDF8",
+  "textClasses": {
+    "callout": {
+      "color": "#E6EDF7",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "title": {
+      "color": "#E6EDF7",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "header": {
+      "color": "#E6EDF7"
+    },
+    "label": {
+      "color": "#C3CFE0"
+    },
+    "data": {
+      "color": "#E6EDF7"
+    }
+  }
+}

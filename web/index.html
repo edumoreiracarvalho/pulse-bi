@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse BI · Dashboard de Indicadores de Vendas</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="brilho" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="marca">
+      <span class="logo">BI</span>
+      <div>
+        <h1>Pulse BI</h1>
+        <p>Indicadores de vendas · E-commerce</p>
+      </div>
+    </div>
+    <div class="stack">
+      <span class="ponto"></span>
+      MySQL · PHP · Chart.js
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ---------------------------------------------------------- -->
+    <!-- Filtros                                                     -->
+    <!-- ---------------------------------------------------------- -->
+    <section class="card filtros" aria-label="Filtros">
+      <div class="presets" id="presets" role="group" aria-label="Períodos rápidos"></div>
+
+      <div class="campos">
+        <label>
+          <span>De</span>
+          <input type="date" id="inicio">
+        </label>
+        <label>
+          <span>Até</span>
+          <input type="date" id="fim">
+        </label>
+        <label>
+          <span>Canal</span>
+          <select id="canal"><option value="">Todos</option></select>
+        </label>
+        <label>
+          <span>Categoria</span>
+          <select id="categoria"><option value="">Todas</option></select>
+        </label>
+        <label>
+          <span>Estado</span>
+          <select id="uf"><option value="">Todos</option></select>
+        </label>
+        <button type="button" class="btn-limpar" id="limpar">Limpar filtros</button>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- -->
+    <!-- Indicadores                                                 -->
+    <!-- ---------------------------------------------------------- -->
+    <section class="kpis" aria-label="Indicadores do período">
+
+      <article class="kpi">
+        <header><span>Receita líquida</span></header>
+        <strong id="kpi-receita">—</strong>
+        <footer>
+          <span class="delta" id="delta-receita"></span>
+          <span class="nota">vs período anterior</span>
+        </footer>
+      </article>
+
+      <article class="kpi">
+        <header><span>Lucro bruto</span></header>
+        <strong id="kpi-lucro">—</strong>
+        <footer>
+          <span class="delta" id="delta-lucro"></span>
+          <span class="nota" id="nota-margem">—</span>
+        </footer>
+      </article>
+
+      <article class="kpi">
+        <header><span>Pedidos</span></header>
+        <strong id="kpi-pedidos">—</strong>
+        <footer>
+          <span class="delta" id="delta-pedidos"></span>
+          <span class="nota">vs período anterior</span>
+        </footer>
+      </article>
+
+      <article class="kpi">
+        <header><span>Ticket médio</span></header>
+        <strong id="kpi-ticket">—</strong>
+        <footer>
+          <span class="delta" id="delta-ticket"></span>
+          <span class="nota" id="nota-itens">—</span>
+        </footer>
+      </article>
+
+      <article class="kpi">
+        <header><span>Clientes ativos</span></header>
+        <strong id="kpi-clientes">—</strong>
+        <footer>
+          <span class="delta" id="delta-clientes"></span>
+          <span class="nota">vs período anterior</span>
+        </footer>
+      </article>
+
+      <article class="kpi kpi-meta">
+        <header><span>Meta atingida</span></header>
+        <strong id="kpi-meta">—</strong>
+        <div class="barra-meta"><i id="barra-meta"></i></div>
+        <footer>
+          <span class="nota" id="nota-meta">—</span>
+        </footer>
+      </article>
+
+    </section>
+
+    <!-- ---------------------------------------------------------- -->
+    <!-- Gráficos                                                    -->
+    <!-- ---------------------------------------------------------- -->
+    <section class="grade">
+
+      <article class="card painel painel-largo">
+        <header class="painel-topo">
+          <div>
+            <h2>Receita x Meta</h2>
+            <p>Evolução mensal do faturamento líquido</p>
+          </div>
+          <span class="tag">Mensal</span>
+        </header>
+        <div class="area-grafico altura-linha"><canvas id="grafico-serie"></canvas></div>
+      </article>
+
+      <article class="card painel">
+        <header class="painel-topo">
+          <div>
+            <h2>Receita por canal</h2>
+            <p>Participação no faturamento</p>
+          </div>
+        </header>
+        <div class="area-grafico altura-donut"><canvas id="grafico-canal"></canvas></div>
+      </article>
+
+      <article class="card painel painel-largo">
+        <header class="painel-topo">
+          <div>
+            <h2>Top 10 produtos</h2>
+            <p>Receita líquida no período filtrado</p>
+          </div>
+          <span class="tag">Ranking</span>
+        </header>
+        <div class="area-grafico altura-barras"><canvas id="grafico-produtos"></canvas></div>
+      </article>
+
+      <article class="card painel">
+        <header class="painel-topo">
+          <div>
+            <h2>Receita por categoria</h2>
+            <p>Distribuição do faturamento</p>
+          </div>
+        </header>
+        <div class="area-grafico altura-categorias"><canvas id="grafico-categorias"></canvas></div>
+      </article>
+
+      <article class="card painel">
+        <header class="painel-topo">
+          <div>
+            <h2>Receita por estado</h2>
+            <p>Top estados e participação</p>
+          </div>
+        </header>
+        <div class="tabela-uf" id="tabela-uf"></div>
+      </article>
+
+      <article class="card painel painel-largo insights">
+        <header class="painel-topo">
+          <div>
+            <h2>Análise de resultados</h2>
+            <p>Leitura automática dos indicadores do período</p>
+          </div>
+          <span class="tag">Insights</span>
+        </header>
+        <ul id="lista-insights" class="lista-insights"></ul>
+      </article>
+
+    </section>
+
+    <footer class="rodape">
+      <span>Dados sintéticos gerados para fins de portfólio · MySQL 8 / MariaDB</span>
+      <span>Complemento em Power BI: modelagem estrela + medidas DAX no repositório</span>
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
